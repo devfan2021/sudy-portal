@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F6F2E9" />
+<title>学习导航台 · 各科复习入口</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23222'/%3E%3Cg fill='%23F6F2E9'%3E%3Crect x='8' y='8' width='6.5' height='6.5' rx='1.6'/%3E%3Crect x='17.5' y='8' width='6.5' height='6.5' rx='1.6'/%3E%3Crect x='8' y='17.5' width='6.5' height='6.5' rx='1.6'/%3E%3Crect x='17.5' y='17.5' width='6.5' height='6.5' rx='1.6' opacity='.45'/%3E%3C/g%3E%3C/svg%3E" />
+<style>
+  :root {
+    --paper: #f6f2e9;
+    --surface: #fffdf8;
+    --surface-2: #f1ece1;
+    --ink: #23271f;
+    --muted: #6d7266;
+    --line: rgba(35, 39, 31, 0.13);
+    --line-strong: rgba(35, 39, 31, 0.24);
+    --shadow-sm: 0 1px 2px rgba(35, 39, 31, 0.06);
+    --shadow-lg: 0 18px 40px -26px rgba(35, 39, 31, 0.5);
+    --radius: 18px;
+  }
+
+  html[data-theme="dark"] {
+    --paper: #161814;
+    --surface: #1e211b;
+    --surface-2: #262a22;
+    --ink: #eceee6;
+    --muted: #9aa094;
+    --line: rgba(236, 238, 230, 0.12);
+    --line-strong: rgba(236, 238, 230, 0.26);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 44px -28px rgba(0, 0, 0, 0.9);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    min-height: 100vh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* ---------- 顶部 ---------- */
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 34px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--ink);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding: 8px;
+    flex: none;
+  }
+  .mark i {
+    background: var(--paper);
+    border-radius: 2px;
+    display: block;
+  }
+  .mark i:nth-child(4) { opacity: 0.45; }
+
+  .brand-text { font-size: 15px; }
+  .brand-text small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  }
+  .icon-btn:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .icon-btn svg { width: 17px; height: 17px; }
+  html[data-theme="light"] .ico-moon,
+  html[data-theme="dark"] .ico-sun { display: none; }
+
+  /* ---------- 主标题 ---------- */
+  .hero { margin-bottom: 26px; }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 6vw, 40px);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+  }
+
+  .hero p {
+    margin: 0;
+    max-width: 34em;
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  .stat-line {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .stat-line span {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 11px;
+    background: var(--surface);
+  }
+
+  /* ---------- 搜索 ---------- */
+  .search {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 14px 0 12px;
+    background: linear-gradient(var(--paper) 78%, transparent);
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .search-box:focus-within {
+    border-color: var(--line-strong);
+    box-shadow: 0 0 0 4px rgba(120, 130, 110, 0.13);
+  }
+  .search-box svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+
+  #q {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 14.5px;
+  }
+  #q::placeholder { color: var(--muted); }
+
+  .kbd {
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    padding: 1px 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    flex: none;
+  }
+
+  /* ---------- 最近访问 ---------- */
+  .recent {
+    display: none;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 22px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .recent.on { display: flex; }
+  .recent b { font-weight: 600; color: var(--ink); }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .chip:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+  .chip .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent, var(--muted));
+  }
+
+  /* ---------- 分组 ---------- */
+  .group { margin-bottom: 38px; }
+  .group[hidden] { display: none; }
+
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .group-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .group-head .count {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .group-head .note {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* ---------- 卡片 ---------- */
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 18px 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--accent);
+    opacity: 0.9;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    right: -50px; top: -60px;
+    width: 150px; height: 150px;
+    background: var(--tint);
+    border-radius: 50%;
+    opacity: 0.7;
+    pointer-events: none;
+    transition: transform 0.35s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--line-strong);
+  }
+  .card:hover::after { transform: scale(1.18); }
+  .card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tile {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: var(--tint);
+    color: var(--accent);
+    border: 1px solid var(--line);
+  }
+  .tile svg { width: 21px; height: 21px; }
+
+  .badge {
+    font-size: 11.5px;
+    color: var(--accent);
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 9px;
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 620;
+    letter-spacing: 0.01em;
+    position: relative;
+    z-index: 1;
+  }
+  html[data-theme="dark"] .card h3 { font-weight: 560; }
+
+  .card .desc {
+    margin: -4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    position: relative;
+    z-index: 1;
+  }
+
+  .card-foot {
+    margin-top: auto;
+    padding-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+  }
+  .go {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .go svg { width: 14px; height: 14px; transition: transform 0.18s ease; }
+  .card:hover .go svg { transform: translateX(3px); }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags span {
+    font-size: 11.5px;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 7px;
+    line-height: 1.7;
+  }
+
+  /* ---------- 空状态 / 页脚 ---------- */
+  .empty {
+    display: none;
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+  }
+  .empty.on { display: block; }
+
+  footer {
+    margin-top: 46px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12.5px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    justify-content: space-between;
+  }
+  footer code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.5px;
+    background: var(--surface-2);
+    border-radius: 5px;
+    padding: 1px 5px;
+  }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 900px) {
+    .grid, .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 20px 16px 52px; }
+    .top { margin-bottom: 26px; }
+    .grid, .grid.two { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 16px 16px 14px 18px; }
+    .group-head .note { display: none; }
+    h1 { font-size: 27px; }
+    .kbd { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="brand-text">
+        学习导航台
+        <small>STUDY&nbsp;HUB</small>
+      </div>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换深色模式" title="切换深色模式">
+      <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
+      </svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 14.5A8.2 8.2 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5Z"/>
+      </svg>
+    </button>
+  </header>
+
+  <section class="hero">
+    <h1>一个入口，<br />进入每一科的复习。</h1>
+    <p>初中期末复习、二年级基础巩固、课外的编程与古诗，都在这里。选一科，直接开始。</p>
+    <div class="stat-line" id="stats"></div>
+  </section>
+
+  <div class="search">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>
+      </svg>
+      <input id="q" type="search" placeholder="搜索科目、年级或关键词，如「生物」「二年级」" autocomplete="off" enterkeyhint="search" />
+      <span class="kbd">/</span>
+    </div>
+  </div>
+
+  <div class="recent" id="recent">
+    <b>最近打开</b>
+    <span id="recentChips" style="display: contents"></span>
+  </div>
+
+  <main id="groups"></main>
+
+  <div class="empty" id="empty">没有匹配的科目，换个关键词试试。</div>
+
+  <footer>
+    <span id="footNote"></span>
+    <span>建议用 Chrome / Safari 打开；手机上可「添加到主屏幕」当 App 用。</span>
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   科目配置：新增科目时，在下面的数组里加一项即可（其余自动生成）
+   - group：所属分组，新分组会自动出现
+   - accent / tint：主题色与浅色底
+   - icon：book | leaf | scale | scroll | block
+   ============================================================ */
+const GROUPS = [
+  {
+    id: "junior",
+    name: "初中 · 期末复习",
+    note: "按考点刷题，反复过一遍",
+    cols: 3
+  },
+  {
+    id: "primary",
+    name: "小学二年级 · 基础",
+    note: "每天十分钟",
+    cols: 2
+  },
+  {
+    id: "interest",
+    name: "课外兴趣",
+    note: "自己练，慢慢来",
+    cols: 2
+  }
+];
+
+const SUBJECTS = [
+  {
+    name: "历史",
+    url: "http://120.48.34.12/history/",
+    group: "junior",
+    badge: "初一 · 开卷",
+    desc: "期末真题闯关，按考点把开卷速查再过一遍。",
+    tags: ["真题", "考点速查", "开卷"],
+    accent: "#B4553C",
+    tint: "#FBEDE6",
+    icon: "book"
+  },
+  {
+    name: "生物",
+    url: "http://120.48.34.12/biology/",
+    group: "junior",
+    badge: "初一 · 沪教版",
+    desc: "七上概念梳理加自测，期末冲刺用。",
+    tags: ["概念梳理", "自测", "七上"],
+    accent: "#3F7A55",
+    tint: "#EAF4EC",
+    icon: "leaf"
+  },
+  {
+    name: "道法",
+    url: "http://120.48.34.12/politics/#/",
+    group: "junior",
+    badge: "初一 · 七上",
+    desc: "知识点整理与练习，考前集中过重点。",
+    tags: ["知识点", "练习", "七上"],
+    accent: "#3B5A8C",
+    tint: "#E9EEF8",
+    icon: "scale"
+  },
+  {
+    name: "背古诗",
+    url: "http://120.48.34.12/poem/",
+    group: "primary",
+    badge: "二年级",
+    desc: "古诗跟读与背诵闯关，一天一首不贪多。",
+    tags: ["背诵", "跟读", "闯关"],
+    accent: "#A9762F",
+    tint: "#F9EFDD",
+    icon: "scroll"
+  },
+  {
+    name: "Scratch 编程",
+    url: "http://120.48.34.12/scratch-exam/",
+    group: "interest",
+    badge: "兴趣 · 20 周",
+    desc: "编程训练作战台，按周推进的长期执行方案。",
+    tags: ["20 周计划", "闯关", "动手"],
+    accent: "#C5641F",
+    tint: "#FCEEE1",
+    icon: "block"
+  }
+];
+
+/* ---------------- 图标 ---------------- */
+const ICONS = {
+  book: '<path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H19v13.6H6.2A2.2 2.2 0 0 0 4 18.8V5.2Z"/><path d="M4 18.8A2.2 2.2 0 0 1 6.2 16.6H19V21H6.2A2.2 2.2 0 0 1 4 18.8Z"/><path d="M8.2 7h6.6"/>',
+  leaf: '<path d="M20 3.8c0 8.6-4.9 12.4-10.6 12.4H5.2C5.2 7.6 10.1 3.8 15.8 3.8H20Z"/><path d="M3.6 20.6c1.1-6 4.2-9.2 9.4-11.2"/>',
+  scale: '<path d="M12 4.2v15.4"/><path d="M6.6 19.6h10.8"/><path d="M3.4 8h17.2"/><path d="M3.4 8 1.6 13.2h3.6L3.4 8Z"/><path d="M20.6 8l-1.8 5.2h3.6L20.6 8Z"/>',
+  scroll: '<path d="M6.4 4v16M12 4v16M17.6 4v16"/><path d="M3.6 8.4h16.8M3.6 15.6h16.8"/>',
+  block: '<rect x="3.2" y="3.6" width="8" height="6" rx="2"/><rect x="12.8" y="14.4" width="8" height="6" rx="2"/><path d="M7.2 9.6v4.8h9.6V14"/>'
+};
+
+/* ---------------- 渲染 ---------------- */
+const S = (window.localStorage || null);
+
+function svg(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICONS[name] || ICONS.book) + "</svg>";
+}
+
+function esc(str) {
+  return String(str).replace(/[&<>"]/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c];
+  });
+}
+
+function safeGet(key, fallback) {
+  try { return JSON.parse(S.getItem(key)) || fallback; } catch (e) { return fallback; }
+}
+function safeSet(key, val) {
+  try { S.setItem(key, JSON.stringify(val)); } catch (e) {}
+}
+
+function hostOf(url) {
+  return url.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+}
+
+const groupsEl = document.getElementById("groups");
+const emptyEl = document.getElementById("empty");
+
+function cardHtml(item) {
+  const style = "--accent:" + item.accent + ";--tint:" + item.tint + ";";
+  return (
+    '<a class="card" href="' + esc(item.url) + '" data-name="' + esc(item.name) + '" style="' + style + '">' +
+      '<div class="card-top">' +
+        '<span class="tile">' + svg(item.icon) + "</span>" +
+        '<span class="badge">' + esc(item.badge) + "</span>" +
+      "</div>" +
+      "<h3>" + esc(item.name) + "</h3>" +
+      '<p class="desc">' + esc(item.desc) + "</p>" +
+      '<div class="card-foot">' +
+        '<div class="tags">' + item.tags.map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("") + "</div>" +
+        '<span class="go">进入<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="m12.5 6 6 6-6 6"/></svg></span>' +
+      "</div>" +
+    "</a>"
+  );
+}
+
+function renderGroups() {
+  groupsEl.innerHTML = GROUPS.map(function (g) {
+    const items = SUBJECTS.filter(function (s) { return s.group === g.id; });
+    if (!items.length) return "";
+    return (
+      '<section class="group" data-group="' + g.id + '">' +
+        '<div class="group-head">' +
+          "<h2>" + esc(g.name) + "</h2>" +
+          '<span class="count">' + items.length + " 科</span>" +
+          (g.note ? '<span class="note">' + esc(g.note) + "</span>" : "") +
+        "</div>" +
+        '<div class="grid' + (g.cols === 2 ? " two" : "") + '">' +
+          items.map(cardHtml).join("") +
+        "</div>" +
+      "</section>"
+    );
+  }).join("");
+}
+
+/* ---------------- 统计 ---------------- */
+function renderStats() {
+  const grades = [];
+  SUBJECTS.forEach(function (s) {
+    const g = s.badge.split(" · ")[0];
+    if (grades.indexOf(g) === -1) grades.push(g);
+  });
+  document.getElementById("stats").innerHTML =
+    "<span>" + SUBJECTS.length + " 个科目</span>" +
+    "<span>" + GROUPS.filter(function (g) { return SUBJECTS.some(function (s) { return s.group === g.id; }); }).length + " 个分类</span>" +
+    "<span>" + grades.join(" / ") + "</span>";
+}
+
+/* ---------------- 最近打开 ---------------- */
+const KEY_RECENT = "studyhub:recent";
+
+function pushRecent(name) {
+  let list = safeGet(KEY_RECENT, []);
+  list = list.filter(function (n) { return n !== name; });
+  list.unshift(name);
+  safeSet(KEY_RECENT, list.slice(0, 4));
+  renderRecent();
+}
+
+function renderRecent() {
+  const names = safeGet(KEY_RECENT, []).filter(function (n) {
+    return SUBJECTS.some(function (s) { return s.name === n; });
+  });
+  const box = document.getElementById("recent");
+  const chips = document.getElementById("recentChips");
+  if (!names.length) { box.classList.remove("on"); return; }
+  chips.innerHTML = names.map(function (n) {
+    const item = SUBJECTS.find(function (s) { return s.name === n; });
+    return '<a class="chip" href="' + esc(item.url) + '" data-name="' + esc(item.name) + '" style="--accent:' + item.accent + '"><span class="dot"></span>' + esc(item.name) + "</a>";
+  }).join("");
+  box.classList.add("on");
+}
+
+/* ---------------- 搜索 ---------------- */
+const qEl = document.getElementById("q");
+
+function filter() {
+  const kw = qEl.value.trim().toLowerCase();
+  let visible = 0;
+
+  Array.prototype.forEach.call(groupsEl.querySelectorAll(".group"), function (sec) {
+    let shown = 0;
+    Array.prototype.forEach.call(sec.querySelectorAll(".card"), function (card) {
+      const item = SUBJECTS.find(function (s) { return s.name === card.dataset.name; });
+      const hay = (item.name + " " + item.desc + " " + item.badge + " " + item.tags.join(" ")).toLowerCase();
+      const hit = !kw || hay.indexOf(kw) !== -1;
+      card.style.display = hit ? "" : "none";
+      if (hit) shown++;
+    });
+    sec.hidden = shown === 0;
+    visible += shown;
+  });
+
+  emptyEl.classList.toggle("on", visible === 0);
+}
+
+/* ---------------- 主题 ---------------- */
+const themeBtn = document.getElementById("themeBtn");
+
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.setAttribute("aria-label", t === "dark" ? "切换浅色模式" : "切换深色模式");
+  document.querySelector('meta[name="theme-color"]').setAttribute("content", t === "dark" ? "#161814" : "#F6F2E9");
+}
+
+(function initTheme() {
+  const saved = safeGet("studyhub:theme", null);
+  const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(saved === "dark" || saved === "light" ? saved : (dark ? "dark" : "light"));
+})();
+
+themeBtn.addEventListener("click", function () {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  safeSet("studyhub:theme", next);
+});
+
+/* ---------------- 交互绑定 ---------------- */
+document.addEventListener("click", function (e) {
+  const a = e.target.closest("[data-name]");
+  if (a) pushRecent(a.dataset.name);
+});
+
+qEl.addEventListener("input", filter);
+qEl.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { qEl.value = ""; filter(); qEl.blur(); }
+});
+
+document.addEventListener("keydown", function (e) {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); qEl.focus(); }
+});
+
+/* ---------------- 启动 ---------------- */
+renderGroups();
+renderStats();
+renderRecent();
+filter();
+
+document.getElementById("footNote").innerHTML =
+  "科目共 " + SUBJECTS.length + " 个 · 新增科目只需在配置里加一行";
+</script>
+</body>
+</html>

@@ -624,7 +624,7 @@ const emptyEl = document.getElementById("empty");
 function cardHtml(item) {
   const style = "--accent:" + item.accent + ";--tint:" + item.tint + ";";
   return (
-    '<a class="card" href="' + esc(item.url) + '" data-name="' + esc(item.name) + '" style="' + style + '">' +
+    '<a class="card" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" data-name="' + esc(item.name) + '" style="' + style + '">' +
       '<div class="card-top">' +
         '<span class="tile">' + svg(item.icon) + "</span>" +
         '<span class="badge">' + esc(item.badge) + "</span>" +
@@ -691,7 +691,7 @@ function renderRecent() {
   if (!names.length) { box.classList.remove("on"); return; }
   chips.innerHTML = names.map(function (n) {
     const item = SUBJECTS.find(function (s) { return s.name === n; });
-    return '<a class="chip" href="' + esc(item.url) + '" data-name="' + esc(item.name) + '" style="--accent:' + item.accent + '"><span class="dot"></span>' + esc(item.name) + "</a>";
+    return '<a class="chip" href="' + esc(item.url) + '" target="_blank" rel="noopener noreferrer" data-name="' + esc(item.name) + '" style="--accent:' + item.accent + '"><span class="dot"></span>' + esc(item.name) + "</a>";
   }).join("");
   box.classList.add("on");
 }

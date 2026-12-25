@@ -133,21 +133,6 @@
     font-size: 14.5px;
   }
 
-  .stat-line {
-    margin-top: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 12.5px;
-    color: var(--muted);
-  }
-  .stat-line span {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 3px 11px;
-    background: var(--surface);
-  }
-
   /* ---------- 搜索（内容还少，暂时下线；需要时取消注释） ----------
   .search {
     position: sticky;
@@ -467,8 +452,7 @@
 
   <section class="hero">
     <h1>今天复习哪一科？</h1>
-    <p>初中的历史、生物、道法，二年级的古诗，还有课外的 Scratch 编程。选一科，直接开始。</p>
-    <div class="stat-line" id="stats"></div>
+    <p>期末复习、日常背诵、课外编程，都在这一页。点开就能开始。</p>
   </section>
 
   <!-- 搜索（内容还少，暂时下线；需要时取消注释，同时恢复下方 JS 中的搜索逻辑）
@@ -658,19 +642,6 @@ function renderGroups() {
   }).join("");
 }
 
-/* ---------------- 统计 ---------------- */
-function renderStats() {
-  const grades = [];
-  SUBJECTS.forEach(function (s) {
-    const g = s.badge.split(" · ")[0];
-    if (grades.indexOf(g) === -1) grades.push(g);
-  });
-  document.getElementById("stats").innerHTML =
-    "<span>" + SUBJECTS.length + " 个科目</span>" +
-    "<span>" + GROUPS.filter(function (g) { return SUBJECTS.some(function (s) { return s.group === g.id; }); }).length + " 个分类</span>" +
-    "<span>" + grades.join(" / ") + "</span>";
-}
-
 /* ---------------- 最近打开 ---------------- */
 const KEY_RECENT = "studyhub:recent";
 
@@ -761,11 +732,10 @@ document.addEventListener("keydown", function (e) {
 
 /* ---------------- 启动 ---------------- */
 renderGroups();
-renderStats();
 renderRecent();
 
-document.getElementById("footNote").innerHTML =
-  "科目共 " + SUBJECTS.length + " 个 · 新增科目只需在配置里加一行";
+document.getElementById("footNote").textContent =
+  "共 " + SUBJECTS.length + " 个科目，之后还会陆续补充";
 </script>
 </body>
 </html>
